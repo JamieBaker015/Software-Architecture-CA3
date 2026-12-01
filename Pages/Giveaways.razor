@@ -1,0 +1,27 @@
+@page "/giveaways"
+@inject HttpClient Http
+
+<PageTitle>Giveaways</PageTitle>
+
+<h1>Giveaways</h1>
+
+@foreach (var giveaway in giveaways)
+{
+    <p>@giveaway.Title</p>
+}
+
+@code {
+public class GameGiveaway
+{
+    public int Id { get; set; }
+    public string? Title { get; set; }
+}
+
+private List<GameGiveaway> giveaways = [];
+
+protected override async Task OnInitializedAsync()
+{
+    giveaways = await Http.GetFromJsonAsync<List<GameGiveaway>>(
+        "https://www.gamerpower.com/api/giveaways") ?? [];
+}
+}
