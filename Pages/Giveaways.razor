@@ -5,16 +5,34 @@
 
 <h1>Giveaways</h1>
 
-@foreach (var giveaway in giveaways)
-{
-    <p>@giveaway.Title</p>
-}
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>Platforms</th>
+            <th>Type</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var giveaway in giveaways)
+    {
+        <tr>
+            <td>@giveaway.Title</td>
+            <td>@giveaway.Platforms</td>
+            <td>@giveaway.Type</td>
+        </tr>
+    }
+    </tbody>
+</table>
 
 @code {
 public class GameGiveaway
 {
     public int Id { get; set; }
     public string? Title { get; set; }
+    public string? Platforms { get; set; }
+    public string? Type { get; set; }
 }
 
 private List<GameGiveaway> giveaways = [];
