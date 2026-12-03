@@ -5,18 +5,30 @@
 
 <h1>Giveaways</h1>
 
+<div class="mb-3" style="max-width: 260px;">
+    <label for="titleSort" class="form-label">Sort by title</label>
+    <select id="titleSort"
+            class="form-select"
+            @bind="titleSortOrder">
+        <option value="@TitleSortOrder.Default">Default order</option>
+        <option value="@TitleSortOrder.Ascending">A-Z</option>
+        <option value="@TitleSortOrder.Descending">Z-A</option>
+    </select>
+</div>
+
 <table class="table">
     <thead>
         <tr>
             <th>Title</th>
+            <th>Image</th>
             <th>Platforms</th>
             <th>Type</th>
-            <th>Image</th>
             <th>End Date</th>
         </tr>
     </thead>
     <tbody>
-    @foreach (var giveaway in giveaways)
+
+    @foreach (var giveaway in SortedGiveaways)
     {
         <tr>
             <a href="@giveaway.Open_Giveaway" target="_blank" rel="noopener noreferrer">
@@ -65,4 +77,26 @@ private static string GetTitleWithoutPlatform(string? title)
         string.Empty,
         System.Text.RegularExpressions.RegexOptions.IgnoreCase).Trim();
 }
+
+private enum TitleSortOrder
+{
+    Default,
+    Ascending,
+    Descending
+}
+
+private TitleSortOrder titleSortOrder = TitleSortOrder.Default;
+
+private IEnumerable<GameGiveaway> SortedGiveaways => titleSortOrder switch
+{
+    TitleSortOrder.Ascending => giveaways.OrderBy(
+        g => GetTitleWithoutPlatform(g.Title),
+        StringComparer.OrdinalIgnoreCase),
+
+    TitleSortOrder.Descending => giveaways.OrderByDescending(
+        g => GetTitleWithoutPlatform(g.Title),
+        StringComparer.OrdinalIgnoreCase),
+
+    _ => giveaways
+};
 }
