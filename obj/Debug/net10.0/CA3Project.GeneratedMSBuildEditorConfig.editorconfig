@@ -33,10 +33,6 @@ build_property.EnableCodeStyleSeverity =
 build_metadata.AdditionalFiles.TargetPath = QXBwLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/buste/OneDrive - Technological University Dublin/Software Architecture/CA3/CA3Project/Pages/Counter.razor]
-build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ291bnRlci5yYXpvcg==
-build_metadata.AdditionalFiles.CssScope = 
-
 [C:/Users/buste/OneDrive - Technological University Dublin/Software Architecture/CA3/CA3Project/Pages/Giveaways.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcR2l2ZWF3YXlzLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
@@ -47,10 +43,6 @@ build_metadata.AdditionalFiles.CssScope =
 
 [C:/Users/buste/OneDrive - Technological University Dublin/Software Architecture/CA3/CA3Project/Pages/NotFound.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTm90Rm91bmQucmF6b3I=
-build_metadata.AdditionalFiles.CssScope = 
-
-[C:/Users/buste/OneDrive - Technological University Dublin/Software Architecture/CA3/CA3Project/Pages/Weather.razor]
-build_metadata.AdditionalFiles.TargetPath = UGFnZXNcV2VhdGhlci5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/buste/OneDrive - Technological University Dublin/Software Architecture/CA3/CA3Project/_Imports.razor]

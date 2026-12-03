@@ -5,22 +5,29 @@
 
 <h1>Giveaways</h1>
 
-
 <table class="table">
     <thead>
         <tr>
             <th>Title</th>
             <th>Platforms</th>
             <th>Type</th>
+            <th>Image</th>
+            <th>End Date</th>
         </tr>
     </thead>
     <tbody>
     @foreach (var giveaway in giveaways)
     {
         <tr>
-            <td>@giveaway.Title</td>
+            <a href="@giveaway.Open_Giveaway" target="_blank" rel="noopener noreferrer">
+                @GetTitleWithoutPlatform(giveaway.Title)
+            </a>
+            <td>
+                <img src="@giveaway.Image" alt="Image for @giveaway.Title" style="max-width: 120px; height: auto;" />
+            </td>
             <td>@giveaway.Platforms</td>
             <td>@giveaway.Type</td>
+            <td>@giveaway.End_Date</td>
         </tr>
     }
     </tbody>
@@ -33,6 +40,10 @@ public class GameGiveaway
     public string? Title { get; set; }
     public string? Platforms { get; set; }
     public string? Type { get; set; }
+    public string? Image { get; set; }
+    public string? End_Date { get; set; }
+
+    public string? Open_Giveaway { get; set; }
 }
 
 private List<GameGiveaway> giveaways = [];
@@ -41,5 +52,17 @@ protected override async Task OnInitializedAsync()
 {
     giveaways = await Http.GetFromJsonAsync<List<GameGiveaway>>(
         "https://www.gamerpower.com/api/giveaways") ?? [];
+}
+
+private static string GetTitleWithoutPlatform(string? title)
+{
+    if (string.IsNullOrWhiteSpace(title))
+        return string.Empty;
+
+    return System.Text.RegularExpressions.Regex.Replace(
+        title,
+        @"\s*\([^)]*\)(?=\s*Giveaway\b)",
+        string.Empty,
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase).Trim();
 }
 }
