@@ -4,6 +4,15 @@
 <PageTitle>Giveaways</PageTitle>
 
 <h1>Giveaways</h1>
+<div class="mb-3" style="max-width: 260px;">
+    <label for="titleSearch" class="form-label">Search titles</label>
+    <input id="titleSearch"
+           class="form-control"
+           type="search"
+           placeholder="Enter a title..."
+           @bind="searchTerm"
+           @bind:event="oninput" />
+</div>
 
 <div class="mb-3" style="max-width: 260px;">
     <label for="titleSort" class="form-label">Sort by title</label>
@@ -54,11 +63,11 @@ public class GameGiveaway
     public string? Type { get; set; }
     public string? Image { get; set; }
     public string? End_Date { get; set; }
-
     public string? Open_Giveaway { get; set; }
 }
 
 private List<GameGiveaway> giveaways = [];
+private string searchTerm = string.Empty;
 
 protected override async Task OnInitializedAsync()
 {
@@ -87,16 +96,24 @@ private enum TitleSortOrder
 
 private TitleSortOrder titleSortOrder = TitleSortOrder.Default;
 
+private IEnumerable<GameGiveaway> FilteredGiveaways => string.IsNullOrWhiteSpace(searchTerm)
+    ? giveaways
+    : giveaways.Where(g =>
+        GetTitleWithoutPlatform(g.Title).Contains(
+            searchTerm.Trim(),
+            StringComparison.OrdinalIgnoreCase));
+
 private IEnumerable<GameGiveaway> SortedGiveaways => titleSortOrder switch
 {
-    TitleSortOrder.Ascending => giveaways.OrderBy(
+    TitleSortOrder.Ascending => FilteredGiveaways.OrderBy(
         g => GetTitleWithoutPlatform(g.Title),
         StringComparer.OrdinalIgnoreCase),
 
-    TitleSortOrder.Descending => giveaways.OrderByDescending(
+    TitleSortOrder.Descending => FilteredGiveaways.OrderByDescending(
         g => GetTitleWithoutPlatform(g.Title),
         StringComparer.OrdinalIgnoreCase),
 
-    _ => giveaways
+    _ => FilteredGiveaways
 };
+
 }
