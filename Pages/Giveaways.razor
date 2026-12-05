@@ -4,27 +4,41 @@
 <PageTitle>Giveaways</PageTitle>
 
 <h1>Giveaways</h1>
-<div class="mb-3" style="max-width: 260px;">
-    <label for="titleSearch" class="form-label">Search titles</label>
-    <input id="titleSearch"
-           class="form-control"
-           type="search"
-           placeholder="Enter a title..."
-           @bind="searchTerm"
-           @bind:event="oninput" />
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <label for="titleSearch" class="form-label">Search titles</label>
+        <input id="titleSearch"
+               class="form-control"
+               type="search"
+               placeholder="Enter a title..."
+               @bind="searchTerm"
+               @bind:event="oninput"/>
+    </div>
 </div>
-
-<div class="mb-3" style="max-width: 260px;">
-    <label for="titleSort" class="form-label">Sort by title</label>
-    <select id="titleSort"
-            class="form-select"
-            @bind="titleSortOrder">
-        <option value="@TitleSortOrder.Default">Default order</option>
-        <option value="@TitleSortOrder.Ascending">A-Z</option>
-        <option value="@TitleSortOrder.Descending">Z-A</option>
-    </select>
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <label for="titleSort" class="form-label">Sort by title</label>
+        <select id="titleSort"
+                class="form-select"
+                @bind="titleSortOrder">
+            <option value="@TitleSortOrder.Default">Default order</option>
+            <option value="@TitleSortOrder.Ascending">A-Z</option>
+            <option value="@TitleSortOrder.Descending">Z-A</option>
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label for="platformFilter" class="form-label">Filter by platform</label>
+        <select id="platformFilter"
+                class="form-select"
+                @bind="platformFilter">
+            <option value="">All platforms</option>
+            <option value="PC">PC</option>
+            <option value="PlayStation">Playstation</option>
+            <option value="Nintendo Switch">Nintendo Switch</option>
+            <option value="Xbox">Xbox</option>
+        </select>
+    </div>
 </div>
-
 <table class="table">
     <thead>
         <tr>
@@ -44,7 +58,8 @@
                 @GetTitleWithoutPlatform(giveaway.Title)
             </a>
             <td>
-                <img src="@giveaway.Image" alt="Image for @giveaway.Title" style="max-width: 120px; height: auto;" />
+                <img src="@giveaway.Image" alt="Image for @giveaway.Title" 
+                style="max-width: 120px; height: auto;" />
             </td>
             <td>@giveaway.Platforms</td>
             <td>@giveaway.Type</td>
@@ -68,6 +83,7 @@ public class GameGiveaway
 
 private List<GameGiveaway> giveaways = [];
 private string searchTerm = string.Empty;
+private string platformFilter = string.Empty;
 
 protected override async Task OnInitializedAsync()
 {
@@ -96,12 +112,31 @@ private enum TitleSortOrder
 
 private TitleSortOrder titleSortOrder = TitleSortOrder.Default;
 
-private IEnumerable<GameGiveaway> FilteredGiveaways => string.IsNullOrWhiteSpace(searchTerm)
-    ? giveaways
-    : giveaways.Where(g =>
-        GetTitleWithoutPlatform(g.Title).Contains(
-            searchTerm.Trim(),
-            StringComparison.OrdinalIgnoreCase));
+private IEnumerable<GameGiveaway> FilteredGiveaways
+{
+    get
+    {
+        IEnumerable<GameGiveaway> result = giveaways;
+
+        if (!string.IsNullOrWhiteSpace(platformFilter))
+        {
+            result = result.Where(g =>
+                g.Platforms?.Contains(
+                    platformFilter,
+                    StringComparison.OrdinalIgnoreCase) == true);
+        }
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            result = result.Where(g =>
+                GetTitleWithoutPlatform(g.Title).Contains(
+                    searchTerm.Trim(),
+                    StringComparison.OrdinalIgnoreCase));
+        }
+
+        return result;
+    }
+}
 
 private IEnumerable<GameGiveaway> SortedGiveaways => titleSortOrder switch
 {
