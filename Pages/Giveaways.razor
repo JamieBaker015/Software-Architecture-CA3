@@ -1,4 +1,5 @@
 @page "/giveaways"
+@using Microsoft.AspNetCore.Components
 @inject HttpClient Http
 
 <PageTitle>Giveaways</PageTitle>
@@ -7,20 +8,14 @@
 <div class="row g-3 mb-3">
     <div class="col-md-4">
         <label for="titleSearch" class="form-label">Search titles</label>
-        <input id="titleSearch"
-               class="form-control"
-               type="search"
-               placeholder="Enter a title..."
-               @bind="searchTerm"
-               @bind:event="oninput"/>
+        <input id="titleSearch" class="form-control" type="search" placeholder="Enter a title..."
+               @bind="searchTerm" @bind:event="oninput"/>
     </div>
 </div>
 <div class="row g-3 mb-3">
     <div class="col-md-4">
         <label for="titleSort" class="form-label">Sort by title</label>
-        <select id="titleSort"
-                class="form-select"
-                @bind="titleSortOrder">
+        <select id="titleSort" class="form-select" @bind="titleSortOrder">
             <option value="@TitleSortOrder.Default">Default order</option>
             <option value="@TitleSortOrder.Ascending">A-Z</option>
             <option value="@TitleSortOrder.Descending">Z-A</option>
@@ -28,9 +23,7 @@
     </div>
     <div class="col-md-4">
         <label for="platformFilter" class="form-label">Filter by platform</label>
-        <select id="platformFilter"
-                class="form-select"
-                @bind="platformFilter">
+        <select id="platformFilter" class="form-select" @bind="platformFilter">
             <option value="">All platforms</option>
             <option value="PC">PC</option>
             <option value="PlayStation">Playstation</option>
@@ -70,6 +63,10 @@
 </table>
 
 @code {
+[Parameter]
+[SupplyParameterFromQuery(Name = "platform")]
+public string? PlatformQuery { get; set; }
+
 public class GameGiveaway
 {
     public int Id { get; set; }
@@ -84,6 +81,18 @@ public class GameGiveaway
 private List<GameGiveaway> giveaways = [];
 private string searchTerm = string.Empty;
 private string platformFilter = string.Empty;
+
+protected override void OnParametersSet()
+{
+    platformFilter = PlatformQuery switch
+    {
+        string platform when platform.Equals("PC", StringComparison.OrdinalIgnoreCase) => "PC",
+        string platform when platform.Equals("PlayStation", StringComparison.OrdinalIgnoreCase) => "PlayStation",
+        string platform when platform.Equals("Nintendo Switch", StringComparison.OrdinalIgnoreCase) => "Nintendo Switch",
+        string platform when platform.Equals("Xbox", StringComparison.OrdinalIgnoreCase) => "Xbox",
+        _ => string.Empty
+    };
+}
 
 protected override async Task OnInitializedAsync()
 {
