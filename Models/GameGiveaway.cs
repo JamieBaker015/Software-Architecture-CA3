@@ -1,4 +1,3 @@
-// done to be able to use the GameGiveaway model in  
 namespace CA3Project.Models;
 
 public class GameGiveaway
