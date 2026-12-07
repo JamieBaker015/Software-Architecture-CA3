@@ -34,13 +34,11 @@
 </div>
 <table class="table">
     <thead>
-        <td>
-            <th>Title</th>
-            <th>Image</th>
-            <th>Platforms</th>
-            <th>Type</th>
-            <th>End Date</th>
-        </td>
+        <th>Title</th>
+        <th>Image</th>
+        <th>Platforms</th>
+        <th>Type</th>
+        <th>End Date</th>
     </thead>
     <tbody>
 
@@ -66,17 +64,6 @@
 [Parameter]
 [SupplyParameterFromQuery(Name = "platform")]
 public string? PlatformQuery { get; set; }
-
-public class GameGiveaway
-{
-    public int Id { get; set; }
-    public string? Title { get; set; }
-    public string? Platforms { get; set; }
-    public string? Type { get; set; }
-    public string? Image { get; set; }
-    public string? End_Date { get; set; }
-    public string? Open_Giveaway { get; set; }
-}
 
 private List<GameGiveaway> giveaways = [];
 private string searchTerm = string.Empty;

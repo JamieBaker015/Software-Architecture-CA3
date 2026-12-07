@@ -1,4 +1,6 @@
 ﻿@page "/"
+@using System.Globalization
+@inject HttpClient Http
 
 <PageTitle>Home</PageTitle>
 
@@ -24,3 +26,105 @@
         Nintendo Switch
     </a>
 </div>
+
+<section class="mt-4" aria-labelledby="expiring-soon-heading">
+    <h2 id="expiring-soon-heading">Expiring soon</h2>
+
+    @if (isLoading)
+    {
+        <p>Loading upcoming giveaways...</p>
+    }
+    else if (loadError is not null)
+    {
+        <p class="text-danger">@loadError</p>
+    }
+    else if (!ExpiringSoonGiveaways.Any())
+    {
+        <p>No giveaways with a known end date were found.</p>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-3 g-3">
+            @foreach (var giveaway in ExpiringSoonGiveaways)
+            {
+                <div class="col">
+                    <article class="card h-100">
+                        @if (!string.IsNullOrWhiteSpace(giveaway.Image))
+                        {
+                            <img class="card-img-top" src="@giveaway.Image" alt="Image for @giveaway.Title" />
+                        }
+                        <div class="card-body">
+                            <h3 class="card-title h5">@giveaway.Title</h3>
+                            <p class="card-text">Platforms: @giveaway.Platforms</p>
+                            <p class="card-text">Ends: @giveaway.End_Date</p>
+                            <a class="btn btn-outline-primary" href="@giveaway.Open_Giveaway"
+                               target="_blank" rel="noopener noreferrer">
+                                View giveaway
+                            </a>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    }
+</section>
+
+@code {
+    private List<GameGiveaway> giveaways = [];
+    private bool isLoading = true;
+    private string? loadError;
+
+    private IEnumerable<GameGiveaway> ExpiringSoonGiveaways
+    {
+        get
+        {
+            var now = DateTimeOffset.UtcNow;
+
+            return giveaways
+                .Select(giveaway => new
+                {
+                    Giveaway = giveaway,
+                    Expiry = ParseExpiry(giveaway.End_Date)
+                })
+                .Where(item => item.Expiry.HasValue && item.Expiry.Value > now)
+                .OrderBy(item => item.Expiry)
+                .Take(3)
+                .Select(item => item.Giveaway);
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            giveaways = await Http.GetFromJsonAsync<List<GameGiveaway>>(
+                "https://www.gamerpower.com/api/giveaways") ?? [];
+        }
+        catch (HttpRequestException)
+        {
+            loadError = "Giveaways could not be loaded. Please try again later.";
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            loadError = "The giveaway data could not be read. Please try again later.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private static DateTimeOffset? ParseExpiry(string? endDate)
+    {
+        if (DateTimeOffset.TryParse(
+                endDate,
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,
+                out var expiry))
+        {
+            return expiry;
+        }
+
+        return null;
+    }
+}
