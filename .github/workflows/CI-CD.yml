@@ -68,7 +68,7 @@ jobs:
 
       - name: Publish app
         if: success()
-        run: dotnet publish CA3Project.csproj --configuration Release --no-build --no-restore --output publish
+        run: dotnet publish CA3Project.csproj --configuration Release --no-restore --output publish
 
       - name: Prepare app for GitHub Pages
         if: success()
