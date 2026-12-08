@@ -1,13 +1,122 @@
-name: learn-github-actions
-run-name: ${{ github.actor }} is learning GitHub Actions
-on: [push]
+name: Build, test, and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
 jobs:
-  check-bats-version:
+  build-test:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v7
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
         with:
-          node-version: '24'
-      - run: npm install -g bats
-      - run: bats -v
+          dotnet-version: 10.0.x
+
+      - name: Restore app
+        run: dotnet restore CA3Project.csproj
+
+      - name: Restore E2E tests
+        run: dotnet restore E2ETest/E2ETest.csproj
+
+      - name: Build app
+        run: dotnet build CA3Project.csproj --configuration Release --no-restore
+
+      - name: Build E2E tests
+        run: dotnet build E2ETest/E2ETest.csproj --configuration Release --no-restore
+
+      - name: Install Playwright Chromium
+        run: pwsh E2ETest/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+
+      - name: Start app for browser tests
+        run: |
+          dotnet run --project CA3Project.csproj --configuration Release --no-build --launch-profile http > app.log 2>&1 &
+          echo $! > app.pid
+
+      - name: Wait for app to start
+        run: |
+          for i in {1..30}; do
+            if curl --fail --silent http://localhost:5053 > /dev/null; then
+              echo "App is responding."
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "App did not start. Server log:"
+          cat app.log
+          exit 1
+
+      - name: Run E2E tests
+        run: dotnet test E2ETest/E2ETest.csproj --configuration Release --no-build
+
+      - name: Stop app
+        if: always()
+        run: |
+          if [ -f app.pid ]; then
+            kill "$(cat app.pid)" || true
+          fi
+
+      - name: Publish app
+        if: success()
+        run: dotnet publish CA3Project.csproj --configuration Release --no-build --no-restore --output publish
+
+      - name: Prepare app for GitHub Pages
+        if: success()
+        run: |
+          repo_name="${GITHUB_REPOSITORY#*/}"
+
+          python3 - "$repo_name" <<'PY'
+          from pathlib import Path
+          import sys
+
+          repo_name = sys.argv[1]
+          index = Path("publish/wwwroot/index.html")
+          content = index.read_text(encoding="utf-8")
+          old_base = '<base href="/" />'
+          new_base = f'<base href="/{repo_name}/" />'
+
+          if old_base not in content:
+              raise SystemExit(f"Could not find {old_base!r} in {index}")
+
+          index.write_text(content.replace(old_base, new_base, 1), encoding="utf-8")
+          PY
+
+          cp publish/wwwroot/index.html publish/wwwroot/404.html
+
+      - name: Configure GitHub Pages
+        if: success()
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        if: success()
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: publish/wwwroot
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build-test
+    runs-on: ubuntu-latest
+
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
