@@ -5,7 +5,7 @@ var e=!1;const t=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,
   "mainAssemblyName": "CA3Project",
   "applicationEnvironment": "Development",
   "resources": {
-    "hash": "sha256-q2wM+ezrpfDG036GoOPQMOrN/oum5EtmKO+WtQjByUk=",
+    "hash": "sha256-rNolHkCWho80z4Kte886q3LQve/rYF1bGvAh55PBPZ8=",
     "jsModuleNative": [
       {
         "name": "dotnet.native.6ilbvndvcf.js"
@@ -1242,16 +1242,16 @@ var e=!1;const t=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,
       },
       {
         "virtualPath": "CA3Project.wasm",
-        "name": "CA3Project.bopf75g0ne.wasm",
-        "hash": "sha256-u8ojVBIOCmxDl5zAVZDbvaFWou7rRBbN0EyaAQ8JDuM=",
+        "name": "CA3Project.mgoq7l38ij.wasm",
+        "hash": "sha256-qvZsjg1GeOyh8iZfQ4czjrVKeIIzUP1U2PIS5r2lNcE=",
         "cache": "force-cache"
       }
     ],
     "pdb": [
       {
         "virtualPath": "CA3Project.pdb",
-        "name": "CA3Project.sksikn98fr.pdb",
-        "hash": "sha256-LEEXYF1kVP5YojFoDeMW3qej2/ThcsZqy/15hpjbBIE=",
+        "name": "CA3Project.jmaa5n1cru.pdb",
+        "hash": "sha256-S0Up6DHwKCsQxkhFtpZXLfnni7z0LitCXbM/ZyRuyiI=",
         "cache": "force-cache"
       }
     ],
